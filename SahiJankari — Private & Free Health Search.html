@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SahiJankari — Private &amp; Free Health Search</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .soft-shadow {
+      box-shadow: 0 4px 20px rgba(15, 118, 110, 0.07);
+    }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.1);
+      border-color: #99f6e4;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-extrabold text-lg shrink-0">S</span>
+        <div class="leading-tight">
+          <div class="font-bold text-slate-900 text-base tracking-tight">SahiJankari</div>
+          <div class="text-[11px] text-teal-700 font-medium hidden sm:block">Free • Private • Verified Facts</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- Language Toggle -->
+        <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold">
+          <button id="langHinglish" type="button" class="px-2.5 py-1.5 rounded-md transition bg-white text-teal-800 shadow-sm">Hinglish</button>
+          <button id="langEnglish" type="button" class="px-2.5 py-1.5 rounded-md transition text-slate-600 hover:text-slate-900">English</button>
+        </div>
+
+        <!-- GitHub Guide Button -->
+        <button id="githubGuideBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+          <span>GitHub</span>
+        </button>
+
+        <!-- Clear / Quick Reset -->
+        <button id="clearBtn" type="button" title="Screen clear karein (Esc)" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+          Clear
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Hero Search Section -->
+    <section class="text-center mb-6 sm:mb-8">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold mb-3 border border-teal-100">
+        <span>🔒</span>
+        <span id="privacyBadge">100% Free &amp; Private — Aapka search kahin save nahi hota</span>
+      </div>
+
+      <h1 id="heroTitle" class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
+        Sensitive Topics ka <span class="text-teal-700">Sahi &amp; Simple</span> Search
+      </h1>
+      <p id="heroSub" class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-5">
+        Jaise <strong>periods</strong>, <strong>PCOS</strong>, <strong>contraception</strong>, ya <strong>mental health</strong> — bina sharm ke, seedha verified medical jankari padhein.
+      </p>
+
+      <!-- Search Box -->
+      <form id="searchForm" class="max-w-2xl mx-auto relative">
+        <div class="flex items-center bg-white border-2 border-slate-200 focus-within:border-teal-600 rounded-2xl p-1.5 soft-shadow transition">
+          <span class="pl-3 pr-2 text-slate-400 text-lg select-none">🔍</span>
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Search karein (jaise: periods, cramps, PCOS, condoms, anxiety)..."
+            class="w-full py-2.5 px-1 text-sm sm:text-base text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none"
+          />
+          <button
+            type="submit"
+            id="searchSubmitBtn"
+            class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.98] text-white text-sm font-semibold transition shrink-0"
+          >
+            Search
+          </button>
+        </div>
+        <!-- Live autocomplete suggestions -->
+        <div id="suggestionsBox" class="hidden absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl soft-shadow overflow-hidden z-20 text-left"></div>
+      </form>
+
+      <!-- Quick Topic Chips -->
+      <div id="topicChips" class="flex flex-wrap items-center justify-center gap-2 mt-4"></div>
+    </section>
+
+    <!-- Dynamic Output Container -->
+    <section id="resultArea" class="fade-in"></section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-10">
+    <div class="max-w-4xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p id="footerDisclaimer" class="text-center sm:text-left">
+        Ye app educational jankari ke liye hai, doctor ki salah ka vikalp nahi. Emergency ya severe problem mein doctor se zaroor milein.
+      </p>
+      <button id="downloadHtmlBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold transition shrink-0">
+        ⬇ Download index.html
+      </button>
+    </div>
+  </footer>
+
+  <!-- GitHub Free Setup Modal -->
+  <div id="githubModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 fade-in">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">GitHub Par Free App Kaise Banayein (₹0)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Koi coding experience, card, ya paisa nahi chahiye — sirf 5 minutes lagenge.</p>
+        </div>
+        <button id="closeGithubModal" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg leading-none">×</button>
+      </div>
+
+      <ol class="space-y-3 text-sm text-slate-700">
+        <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-900">1. Ye file download karein:</strong> Neeche button dabakar <code>index.html</code> apne phone ya laptop mein save karein.
+        </li>
+        <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-900">2. GitHub account banayein:</strong> <code>github.com</code> par jaakar bilkul free account sign up karein.
+        </li>
+        <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-900">3. New Repository banayein:</strong> <strong>+ New Repository</strong> par click karein, naam rakhein (jaise <code>sahijankari</code>), <strong>Public</strong> select karein, aur <strong>Create repository</strong> dabayein.
+        </li>
+        <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-900">4. index.html upload karein:</strong> <strong>uploading an existing file</strong> link par click karein, downloaded <code>index.html</code> choose karein, aur neeche green <strong>Commit changes</strong> button dabayein.
+        </li>
+        <li class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+          <strong class="text-teal-900">5. Free Live Link ON karein:</strong> Repo ki <strong>Settings → Pages</strong> mein jayein. Branch mein <code>main</code> aur folder <code>/ (root)</code> choose karke <strong>Save</strong> karein. 1–2 minute baad aapko free HTTPS link mil jayega!
+        </li>
+      </ol>
+
+      <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
+        <button id="modalDownloadBtn" type="button" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition">
+          ⬇ Download index.html
+        </button>
+        <button id="modalDoneBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          Theek hai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+
+  <script>
+    // Verified, grounded medical knowledge base (NHS, WHO, Cleveland Clinic, Office on Women's Health)
+    const TOPICS = [
+      {
+        id: 'periods',
+        icon: '🌸',
+        category: { hinglish: 'Women’s Health', english: 'Women’s Health' },
+        title: { hinglish: 'Periods (Menstruation / Mahavari)', english: 'Periods (Menstruation)' },
+        subtitle: {
+          hinglish: 'Cycle kitne din ka hota hai, symptoms, pain relief, hygiene products, myths vs facts aur doctor kab dikhayein.',
+          english: 'Cycle length, phases, symptoms, pain relief, period products, myths vs facts, and when to see a doctor.'
+        },
+        keywords: ['period', 'periods', 'menstruation', 'menstrual', 'cycle', 'mc', 'mahavari', 'mahwari', 'bleeding', 'cramps', 'pms', 'pad', 'tampon', 'cup', 'ovulation', 'date'],
+        hasCalculator: true,
+        quickFacts: [
+          {
+            label: { hinglish: 'Normal Cycle Length', english: 'Normal Cycle Length' },
+            value: { hinglish: '21–35 din', english: '21–35 days' },
+            note: { hinglish: 'Average 28 din (WHO)', english: 'Average ~28 days (WHO)' }
+          },
+          {
+            label: { hinglish: 'Bleeding Kitne Din', english: 'Period Duration' },
+            value: { hinglish: '2–7 din', english: '2–7 days' },
+            note: { hinglish: 'Zyadatar ~5 din (NHS)', english: 'Usually ~5 days (NHS)' }
+          },
+          {
+            label: { hinglish: 'Blood Loss', english: 'Average Blood Loss' },
+            value: { hinglish: '20–90 ml', english: '20–90 ml' },
+            note: { hinglish: 'Lagbhag 1–5 tablespoons (NHS)', english: 'About 1–5 tablespoons (NHS)' }
+          },
+          {
+            label: { hinglish: 'Start & Stop Age', english: 'Start & Menopause' },
+            value: { hinglish: '~12 se 45–55 saal', english: '~12 to 45–55 yrs' },
+            note: { hinglish: 'Average menopause ~51 saal', english: 'Average menopause ~51 yrs' }
+          }
+        ],
+        overview: {
+          hinglish: 'Period (mahavari) ek natural aur healthy monthly process hai jo hormones (estrogen aur progesterone) control karte hain. Har mahine uterus (garbhashay) ki andar ki lining pregnancy ke liye moti hoti hai. Agar pregnancy nahi hoti, toh hormones neeche jaate hain aur woh lining blood ke roop mein vagina ke raste bahar nikal jaati hai. Period ke pehle din ko cycle ka Day 1 mana jaata hai.',
+          english: 'A period is a natural, healthy monthly process controlled by hormones (estrogen and progesterone). Each month the lining of the uterus (womb) thickens to prepare for a possible pregnancy. If pregnancy does not occur, hormone levels drop and the lining leaves the body as menstrual bleeding. The first day of bleeding counts as Day 1 of the cycle.'
+        },
+        phases: [
+          {
+            name: { hinglish: '1. Menses Phase', english: '1. Menses Phase' },
+            days: { hinglish: 'Day 1–5 (approx)', english: 'Days 1–5 (approx)' },
+            desc: {
+              hinglish: 'Uterus ki lining blood bankar bahar aati hai. Pehle 2 din bleeding sabse zyada (heavy) aur dark/bright red ho sakti hai, aur halke dino mein pink ya brown.',
+              english: 'The womb lining sheds as bleeding. Bleeding is usually heaviest in the first 2 days (bright/dark red) and lighter pink or brown on later days.'
+            }
+          },
+          {
+            name: { hinglish: '2. Follicular Phase', english: '2. Follicular Phase' },
+            days: { hinglish: 'Day 1–13', english: 'Days 1–13' },
+            desc: {
+              hinglish: 'Period ke saath hi start hoti hai. Estrogen aur FSH hormone badhte hain jisse ovary mein egg ready hota hai aur uterus ki lining phir se banti hai.',
+              english: 'Overlaps with your period and continues until ovulation. Rising estrogen and FSH hormones mature an egg and rebuild the womb lining.'
+            }
+          },
+          {
+            name: { hinglish: '3. Ovulation', english: '3. Ovulation' },
+            days: { hinglish: '~Day 14 (28-day cycle)', english: '~Day 14 (28-day cycle)' },
+            desc: {
+              hinglish: 'LH hormone ke tez jump se ovary ek mature egg release karti hai. Pregnancy ke chances is samay sabse zyada hote hain (sperm body mein up to 7 din tak reh sakta hai).',
+              english: 'An LH hormone surge triggers the ovary to release an egg. Fertility peaks around this window (sperm can survive up to 7 days inside the body).'
+            }
+          },
+          {
+            name: { hinglish: '4. Luteal Phase', english: '4. Luteal Phase' },
+            days: { hinglish: 'Day 15–28', english: 'Days 15–28' },
+            desc: {
+              hinglish: 'Progesterone badhta hai. Is samay kuch logon ko PMS symptoms (mood swings, bloating, breast tenderness, thakan) ho sakte hain. Agar pregnancy na ho toh agla period shuru hota hai.',
+              english: 'Progesterone rises to prepare the womb. Some people feel PMS (mood swings, bloating, breast tenderness, acne). If no pregnancy occurs, hormone levels drop and the next period starts.'
+            }
+          }
+        ],
+        sections: [
+          {
+            title: { hinglish: 'PMS & Normal Symptoms', english: 'PMS & Common Symptoms' },
+            items: {
+              hinglish: [
+                'Pet ke neeche dard ya cramps (halka se tez dard)',
+                'Bloating (pet bhaari lagna) aur breast tenderness',
+                'Mood swings, chidchidapan, ya thakan',
+                'Headache ya oily skin / pimples',
+                'Period ke dauran white/clear discharge ka badalna normal hai (ovulation ke aas-paas stretchy hota hai).'
+              ],
+              english: [
+                'Lower belly cramps or dull aching pain',
+                'Bloating and breast tenderness',
+                'Mood swings, irritability, or fatigue',
+                'Headaches or spotty skin/acne',
+                'Vaginal discharge changes naturally across the cycle (often clearer and stretchy near ovulation).'
+              ]
+            }
+          },
+          {
+            title: { hinglish: 'Pain Relief & Self-Care', english: 'Pain Relief & Self-Care' },
+            items: {
+              hinglish: [
+                'Hot water bottle ya heating pad pet ke neeche lagayein — muscles relax hoti hain.',
+                'Halki exercise, walk ya stretching se cramps kam hote hain.',
+                'Paracetamol ya Ibuprofen jaisi basic dard ki dawa (pack par likhi dose follow karke, doctor ki salah se).',
+                'Paani khoob piyein aur iron-rich khana khayein.'
+              ],
+              english: [
+                'Use a hot water bottle or warm heating pad on your lower belly to relax muscles.',
+                'Try gentle exercise, walking, or light stretching.',
+                'Over-the-counter pain relief like paracetamol or ibuprofen (follow manufacturer instructions).',
+                'Stay hydrated and maintain balanced nutrition.'
+              ]
+            }
+          },
+          {
+            title: { hinglish: 'Period Products (Kya Use Karein?)', english: 'Period Hygiene Products' },
+            items: {
+              hinglish: [
+                'Sanitary Pads: Underwear par chipakne wale pads; heavy/light flow ke hisaab se alag sizes milte hain. Reusable washable pads bhi aate hain.',
+                'Tampons: Chhota cotton tube jo vagina ke andar rakha jaata hai; bahar nikalne ke liye string hoti hai. Ye body ke andar "kho" nahi sakta.',
+                'Menstrual Cup: Medical-grade silicone cup jo blood collect karta hai (absorb nahi karta). Dho kar dobara use kar sakte hain.',
+                'Pantyliners: Bahut halke flow ya spotting ke dino ke liye patle pads.'
+              ],
+              english: [
+                'Sanitary Pads: Sticky absorbent strips worn in underwear; available in disposable and reusable washable versions.',
+                'Tampons: Soft cotton tubes inserted into the vagina with a removal string. They cannot get lost inside your body.',
+                'Menstrual Cups: Reusable silicone cups placed inside the vagina to collect rather than absorb blood.',
+                'Pantyliners: Thinner pads suited for very light flow days.'
+              ]
+            }
+          }
+        ],
+        myths: [
+          {
+            myth: { hinglish: 'Period blood "ganda" ya ashubh hota hai.', english: 'Period blood is "dirty" or impure.' },
+            fact: { hinglish: 'Bilkul galat. Ye sirf blood aur uterus ki natural lining hai. Isme kuch bhi ganda ya harmful nahi hai.', english: 'False. It is simply normal blood and natural womb lining—nothing impure or dirty about it.' }
+          },
+          {
+            myth: { hinglish: 'Periods mein khelna, nahana ya school/kaam par jaana mana hai.', english: 'You cannot exercise, bathe, or do normal work during periods.' },
+            fact: { hinglish: 'Galat. NHS ke mutabiq period aapko normal kaam, school, sports ya nahane se nahi rokta. Balki exercise se dard kam hota hai.', english: 'False. You can bathe, play sports, and continue normal daily life. Gentle movement can actually ease cramps.' }
+          },
+          {
+            myth: { hinglish: 'First 1–2 saal irregular period hona hamesha bimari hai.', english: 'Irregular periods in teens always mean illness.' },
+            fact: { hinglish: 'Nahi. Period shuru hone ke baad cycle regular hone mein lagbhag 3 saal lag sakte hain. Par bahut problem ho toh doctor ko dikhayein.', english: 'Not usually. It can take up to 3 years after your first period for cycles to become regular.' }
+          }
+        ],
+        doctorWarnings: {
+          hinglish: [
+            'Har 1–2 ghante mein pad ya tampon poora bheeg jaana (heavy bleeding).',
+            'Bleeding 7 din se zyada chalna ya periods ke beech/sex ke baad bleeding (spotting).',
+            'Itna tez dard ki school/kaam ya normal kaam na ho sake, ya ulti/chakkar aayein.',
+            'Pregnancy test negative hone ke baad bhi 3 mahine (90 din) ya zyada se period na aana.',
+            'Cycle baar-baar 21 din se kam ya 35–38 din se zyada ke gap par aana.'
+          ],
+          english: [
+            'Soaking through a pad or tampon every 1 to 2 hours.',
+            'Bleeding lasting longer than 7 days, or bleeding between periods / after sex.',
+            'Severe pain that stops you from doing everyday activities, or comes with vomiting.',
+            'Missing periods for 3 months (90 days) or more when you are not pregnant or breastfeeding.',
+            'Cycles consistently shorter than 21 days or longer than 35–38 days.'
+          ]
+        },
+        sources: [
+          { name: 'NHS — Periods', url: 'https://www.nhs.uk/conditions/periods/' },
+          { name: 'WHO — Menstrual Health', url: 'https://www.who.int/news-room/fact-sheets/detail/menstrual-health' },
+          { name: 'Cleveland Clinic — Menstrual Cycle', url: 'https://my.clevelandclinic.org/health/articles/10132-menstrual-cycle' },
+          { name: 'Office on Women’s Health', url: 'https://womenshealth.gov/menstrual-cycle/your-menstrual-cycle' }
+        ]
+      },
+      {
+        id: 'pcos',
+        icon: '🩺',
+        category: { hinglish: 'Hormonal Health', english: 'Hormonal Health' },
+        title: { hinglish: 'PCOS / PCOD (ab PMOS bhi kehte hain)', english: 'PCOS / PCOD (also called PMOS)' },
+        subtitle: {
+          hinglish: 'Irregular periods, acne, facial hair, weight gain aur hormonal imbalance ke lakshan aur ilaaj.',
+          english: 'Hormonal condition affecting periods, skin, hair growth, metabolism, and fertility.'
+        },
+        keywords: ['pcos', 'pcod', 'pmos', 'ovary', 'cyst', 'hormone', 'irregular', 'acne', 'facial hair', 'weight'],
+        quickFacts: [
+          { label: { hinglish: 'Kya hai', english: 'Type' }, value: { hinglish: 'Hormonal Condition', english: 'Hormonal Condition' }, note: { hinglish: 'Insulin & androgen hormones se juda', english: 'Linked to insulin & androgen levels' } },
+          { label: { hinglish: 'Cure?', english: 'Cure?' }, value: { hinglish: 'Manageable', english: 'Manageable' }, note: { hinglish: 'Lifestyle + dawa se control hota hai', english: 'Managed with lifestyle & treatment' } },
+          { label: { hinglish: 'Tests', english: 'Diagnosis' }, value: { hinglish: 'Blood + Ultrasound', english: 'Blood + Ultrasound' }, note: { hinglish: 'Doctor check karke confirm karte hain', english: 'Hormone blood test & ovary scan' } }
+        ],
+        overview: {
+          hinglish: 'PCOS (Polycystic Ovary Syndrome — jise NHS ab PMOS yaani Polyendocrine Metabolic Ovarian Syndrome ke naam se bhi batata hai) ek common hormone condition hai. Isme ovaries theek se egg release nahi kar paati aur hormones (jaise insulin aur androgen) ka balance bigad jaata hai. Iska permanent cure nahi hai, par sahi diet, exercise aur doctor ki dawa se symptoms kaafi had tak control ho jaate hain.',
+          english: 'PCOS (increasingly also called PMOS by the NHS — Polyendocrine Metabolic Ovarian Syndrome) is a hormone condition linked to how insulin and reproductive hormones work. While there is no single cure, balanced lifestyle habits and medical treatments can effectively manage symptoms and reduce long-term health risks.'
+        },
+        sections: [
+          {
+            title: { hinglish: 'Common Lakshan (Symptoms)', english: 'Common Symptoms' },
+            items: {
+              hinglish: [
+                'Irregular periods ya periods ke beech lamba gap aana',
+                'Face ya body par zyada baal (hirsutism) ya sir ke baal patle hona',
+                'Oily skin, acne/pimples, ya gardan/armpits par kaali moti skin',
+                'Wajan badhna ya wajan ghatane mein mushkil, aur thakan',
+                'Mood swings, anxiety, ya pregnancy mein dikkat'
+              ],
+              english: [
+                'Irregular periods or long gaps between periods',
+                'Excess facial/body hair (hirsutism) or hair thinning',
+                'Oily skin, acne, or thick dark skin patches on neck/armpits',
+                'Weight gain or difficulty losing weight, fatigue',
+                'Low mood/anxiety, or difficulty getting pregnant'
+              ]
+            }
+          },
+          {
+            title: { hinglish: 'Kya Karein (Management)', english: 'Managing Symptoms' },
+            items: {
+              hinglish: [
+                'Balanced diet: fruits, vegetables, fibre zyada aur sugary food/drinks kam karein.',
+                'Regular walk ya aerobic exercise karein.',
+                'Stress aur neend ka dhyaan rakhein.',
+                'Doctor hormone test, ultrasound, ya zarurat padne par dawa suggest karte hain.'
+              ],
+              english: [
+                'Eat a balanced diet high in fibre, fruits, and vegetables while cutting back on sugary drinks/foods.',
+                'Exercise regularly (walking and aerobic activity help insulin sensitivity).',
+                'Regular medical check-ups help monitor blood sugar and cholesterol over time.'
+              ]
+            }
+          }
+        ],
+        myths: [
+          {
+            myth: { hinglish: 'PCOS wali cysts ko hamesha operation se nikalna padta hai.', english: 'PCOS "cysts" always need surgery to remove.' },
+            fact: { hinglish: 'Nahi. Ye chhote follicles hote hain jo khud surgery ki zarurat nahi rakhte.', english: 'False. They are actually tiny undeveloped follicles that do not need surgical removal.' }
+          }
+        ],
+        doctorWarnings: {
+          hinglish: [
+            'Saal mein 3–4 se kam periods aana (agar pregnant ya hormonal dawa par na hon).',
+            'Achanak facial hair, acne ya wajan tezi se badhna.',
+            'Symptoms se daily life ya mental health par bura asar padna.'
+          ],
+          english: [
+            'Having fewer than 3–4 periods a year when not pregnant or on hormonal contraception.',
+            'Rapid increase in acne, facial hair, or unexplained weight changes.',
+            'Symptoms interfering with daily life or mental wellbeing.'
+          ]
+        },
+        sources: [
+          { name: 'NHS — PMOS / PCOS', url: 'https://www.nhs.uk/conditions/polyendocrine-metabolic-ovarian-syndrome-pmos/' },
+          { name: 'NHS inform — PMOS / PCOS', url: 'https://www.nhsinform.scot/healthy-living/womens-health/girls-and-young-women-puberty-to-around-25/periods-and-menstrual-health/polyendocrine-metabolic-ovarian-syndrome-pmos/' }
+        ]
+      },
+      {
+        id: 'contraception',
+        icon: '🛡️',
+        category: { hinglish: 'Safe Health', english: 'Safe Health' },
+        title: { hinglish: 'Contraception & Protection (Suraksha)', english: 'Contraception & STI Protection' },
+        subtitle: {
+          hinglish: 'Condoms, pills aur dusre tarikon ki sahi effectiveness — pregnancy aur STI protection ka farak.',
+          english: 'How condoms, pills, and long-acting methods compare for pregnancy and STI protection.'
+        },
+        keywords: ['condom', 'condoms', 'contraception', 'pill', 'iud', 'copper', 'sti', 'std', 'hiv', 'safe', 'protection', 'pregnancy', 'sex'],
+        quickFacts: [
+          { label: { hinglish: 'Male Condom', english: 'Male Condom' }, value: { hinglish: '98% / 82%', english: '98% / 82%' }, note: { hinglish: 'Perfect use / Typical use (NHS)', english: 'Perfect / Typical use (NHS)' } },
+          { label: { hinglish: 'Pill (Combined)', english: 'Contraceptive Pill' }, value: { hinglish: '~91% typical', english: '~91% typical' }, note: { hinglish: 'STI se protection NAHI deta', english: 'Does NOT prevent STIs' } },
+          { label: { hinglish: 'Implant / IUD / IUS', english: 'Implant / IUD / IUS' }, value: { hinglish: '99%+', english: 'Over 99%' }, note: { hinglish: 'Long-acting methods (NHS)', english: 'Long-acting methods (NHS)' } }
+        ],
+        overview: {
+          hinglish: 'Contraception pregnancy rokne mein madad karta hai, lekin har method STIs (Sexually Transmitted Infections, jaise HIV) se suraksha nahi deta. Sirf condoms hi pregnancy aur STIs dono se bachaav dete hain. Kisi bhi method ki asli effectiveness is baat par depend karti hai ki use sahi tarike se har baar use kiya ja raha hai ya nahi.',
+          english: 'Contraception helps prevent unintended pregnancy, while only condoms protect against STIs (including HIV). Real-world effectiveness depends on consistent, correct use ("typical use" vs "perfect use").'
+        },
+        sections: [
+          {
+            title: { hinglish: 'Zaroori Baatein', english: 'Key Facts to Know' },
+            items: {
+              hinglish: [
+                'Condoms sahi se har baar use karne par 98% tak effective hain; galti hone par (phatna/phislna) ~82%.',
+                'Contraceptive pill pregnancy rokti hai, par STI/HIV se nahi bachati — double safety ke liye condom saath use karna safe hai.',
+                'Internal (female) condoms typical use mein ~79% effective hote hain.',
+                'Bina penetration ke bhi (agar sperm vagina ke bilkul paas aaye) pregnancy ka bahut kam par possible risk hota hai.'
+              ],
+              english: [
+                'Male condoms are up to 98% effective with perfect use and about 82% with typical use.',
+                'The pill prevents pregnancy (does not protect against STIs), so NHS recommends combining with condoms for STI protection.',
+                'Internal (female) condoms are around 79% effective with typical use.',
+                'Pregnancy risk without penetration is very low but still possible if sperm reaches near the vagina.'
+              ]
+            }
+          }
+        ],
+        myths: [
+          {
+            myth: { hinglish: 'Agar pill le rahe hain toh condom ki zarurat nahi.', english: 'If you take the pill, you never need condoms.' },
+            fact: { hinglish: 'Galat. Pill STIs aur HIV se bachav nahi karti; sirf condom hi STIs se bachata hai.', english: 'False. The pill does not protect against STIs or HIV—only condoms do.' }
+          }
+        ],
+        doctorWarnings: {
+          hinglish: [
+            'Agar bina protection ke relation hua ho ya condom phat gaya ho, toh doctor/clinic se emergency contraception aur STI testing ke baare mein jaldi baat karein.',
+            'Koi bhi hormonal pill ya IUD doctor ki salah ke bina shuru na karein.'
+          ],
+          english: [
+            'If a condom broke or contraception failed, speak promptly with a doctor or clinic about emergency options and STI testing.',
+            'Consult a healthcare professional before starting hormonal pills or long-acting methods.'
+          ]
+        },
+        sources: [
+          { name: 'NHS — How Well Contraception Works', url: 'https://www.nhs.uk/contraception/choosing-contraception/how-well-it-works-at-preventing-pregnancy/' },
+          { name: 'NHS — Condoms', url: 'https://www.nhs.uk/contraception/methods-of-contraception/condoms/' }
+        ]
+      },
+      {
+        id: 'mental-health',
+        icon: '🧠',
+        category: { hinglish: 'Mental Wellbeing', english: 'Mental Wellbeing' },
+        title: { hinglish: 'Stress, Anxiety & Depression', english: 'Stress, Anxiety & Depression' },
+        subtitle: {
+          hinglish: 'Mann udaas rehna, zyada chinta ya panic — kya normal hai aur madad kab/kaise lein.',
+          english: 'Understanding anxiety, low mood, and when reaching out for support matters.'
+        },
+        keywords: ['mental', 'stress', 'anxiety', 'depression', 'tension', 'sad', 'panic', 'mood', 'sleep', 'overthinking'],
+        quickFacts: [
+          { label: { hinglish: 'Global Youth', english: 'Teens (10–19)' }, value: { hinglish: '1 in 7 (14.3%)', english: '1 in 7 (14.3%)' }, note: { hinglish: 'Mental health conditions face karte hain (WHO)', english: 'Experience a mental health condition (WHO)' } },
+          { label: { hinglish: 'Anxiety', english: 'Anxiety' }, value: { hinglish: '4.1%–5.3%', english: '4.1%–5.3%' }, note: { hinglish: '10–19 age group mein common (WHO)', english: 'Among ages 10–19 globally (WHO)' } },
+          { label: { hinglish: 'Help', english: 'Support Works' }, value: { hinglish: '100% Valid', english: 'Treatable' }, note: { hinglish: 'Baat karna aur care lena bilkul normal hai', english: 'Early support & talking help' } }
+        ],
+        overview: {
+          hinglish: 'Kabhi-kabhi tension ya udaasi normal hai, par jab chinta (anxiety) ya udaasi (depression) kai hafton tak bani rahe aur neend, padhai, kaam ya rishton ko affect kare, toh ye health condition hoti hai — koi kamzori nahi. WHO ke mutabiq 10–19 saal ke har 7 mein se 1 teenager mental health challenge experience karta hai.',
+          english: 'Occasional stress is normal, but when worry, panic, or low mood lasts for weeks and disrupts sleep, school, work, or relationships, it is a real health issue—not a weakness. Globally, about 1 in 7 adolescents (10–19) experiences a mental health condition (WHO).'
+        },
+        sections: [
+          {
+            title: { hinglish: 'Rozana Madad Karne Wali Aadatein', english: 'Healthy Everyday Habits' },
+            items: {
+              hinglish: [
+                'Proper neend ka routine banayein aur regular physical activity/walk karein.',
+                'Apni baat kisi bharosemand dost, family member ya counselor se share karein.',
+                'Social media comparison aur bahut zyada pressure se thoda break lein.',
+                'Deep breathing aur chhote-chhote manageable goals par focus karein.'
+              ],
+              english: [
+                'Keep regular sleep habits and get gentle physical exercise.',
+                'Talk openly with a trusted friend, family member, or counselor.',
+                'Step back from unrealistic social comparisons and take short breaks.',
+                'Practice slow breathing and break overwhelming tasks into small steps.'
+              ]
+            }
+          }
+        ],
+        myths: [
+          {
+            myth: { hinglish: 'Mental health ki dikkat ka matlab aadmi kamzor hai.', english: 'Struggling with mental health means you are weak.' },
+            fact: { hinglish: 'Bilkul galat. Jaise sharir bimar padta hai, waise hi dimaag aur mood ko bhi care ki zarurat hoti hai.', english: 'False. Mental health conditions are real health issues—seeking help is a sign of strength.' }
+          }
+        ],
+        doctorWarnings: {
+          hinglish: [
+            'Agar aapko apne aap ko nuksan pahunchane ke khayal aa rahe hon, toh turant kisi bharosemand vyakti ya doctor/helpline se sampark karein.',
+            'India Tele-MANAS (Free Govt Mental Health Helpline): 14416 (24x7 toll-free).',
+            'Agar neend, bhookh ya roz ka kaam 2+ hafton se bahut zyada affect ho raha ho.'
+          ],
+          english: [
+            'If you ever feel like harming yourself, reach out immediately to a trusted person, doctor, or crisis helpline.',
+            'India Tele-MANAS (24x7 free mental health helpline): 14416.',
+            'Speak to a doctor or counselor if low mood or anxiety disrupts daily life for more than two weeks.'
+          ]
+        },
+        sources: [
+          { name: 'WHO — Adolescent Mental Health', url: 'https://www.who.int/news-room/fact-sheets/detail/adolescent-mental-health' }
+        ]
+      }
+    ];
+
+    const UI_TEXT = {
+      hinglish: {
+        privacyBadge: '100% Free & Private — Aapka search kahin save nahi hota',
+        heroTitle: 'Sensitive Topics ka <span class="text-teal-700">Sahi &amp; Simple</span> Search',
+        heroSub: 'Jaise <strong>periods</strong>, <strong>PCOS</strong>, <strong>contraception</strong>, ya <strong>mental health</strong> — bina sharm ke, seedha verified medical jankari padhein.',
+        placeholder: 'Search karein (jaise: periods, cramps, PCOS, condoms, anxiety)...',
+        searchBtn: 'Search',
+        footer: 'Ye app educational jankari ke liye hai, doctor ki salah ka vikalp nahi. Emergency ya severe problem mein doctor se zaroor milein.',
+        overviewTitle: 'Seedhi Bhasha Mein Samjhein',
+        phasesTitle: 'Menstrual Cycle ke 4 Phases (Tap karke dekhein)',
+        calcTitle: 'Simple Period & Cycle Estimator',
+        calcSub: 'Ye sirf ek rough andaza (estimate) hai — har body alag hoti hai. Ise contraception ke liye use na karein.',
+        calcDateLabel: 'Last period start date (Day 1)',
+        calcLenLabel: 'Average cycle length (din)',
+        calcBtn: 'Calculate Karein',
+        mythsTitle: 'Galatfahmi vs Sach (Myths vs Facts)',
+        warningTitle: 'Doctor ko Kab Dikhayein (Warning Signs)',
+        sourcesTitle: 'Verified Trusted Sources',
+        exploreHeading: 'Verified Topics Explore Karein',
+        noLocalMsg: 'Ye topic hamari built-in list mein nahi mila. Live free Wikipedia summary dhoondh rahe hain...',
+        wikiBadge: 'Live Free Wikipedia Summary (Medical decisions ke liye WHO/NHS/Doctor se confirm karein)',
+        notFoundTitle: 'Koi exact result nahi mila',
+        notFoundSub: 'Spelling check karein ya neeche diye gaye verified topics mein se choose karein.'
+      },
+      english: {
+        privacyBadge: '100% Free & Private — Your searches stay on your device',
+        heroTitle: 'Clear &amp; Accurate Search for <span class="text-teal-700">Sensitive Topics</span>',
+        heroSub: 'Search <strong>periods</strong>, <strong>PCOS</strong>, <strong>contraception</strong>, or <strong>mental health</strong> — simple, stigma-free, verified facts.',
+        placeholder: 'Search a topic (e.g. periods, cramps, PCOS, condoms, anxiety)...',
+        searchBtn: 'Search',
+        footer: 'For educational information only — not a substitute for professional medical advice. Always consult a doctor for concerns.',
+        overviewTitle: 'Overview',
+        phasesTitle: '4 Phases of the Menstrual Cycle (Tap to explore)',
+        calcTitle: 'Simple Period & Cycle Estimator',
+        calcSub: 'Rough estimate only — cycles vary naturally. Do not rely on this estimator as contraception.',
+        calcDateLabel: 'First day of last period (Day 1)',
+        calcLenLabel: 'Average cycle length (days)',
+        calcBtn: 'Estimate Dates',
+        mythsTitle: 'Myths vs Facts',
+        warningTitle: 'When to See a Doctor',
+        sourcesTitle: 'Verified Medical Sources',
+        exploreHeading: 'Explore Verified Topics',
+        noLocalMsg: 'Checking live free Wikipedia summary for this topic...',
+        wikiBadge: 'Live Free Wikipedia Summary (Always verify medical advice with WHO, NHS, or a doctor)',
+        notFoundTitle: 'No exact match found',
+        notFoundSub: 'Try another spelling or pick one of the verified topics below.'
+      }
+    };
+
+    let currentLang = 'hinglish';
+    let currentTopicId = null;
+    let activePhaseIdx = 0;
+
+    // DOM elements
+    const searchInput = document.getElementById('searchInput');
+    const searchForm = document.getElementById('searchForm');
+    const suggestionsBox = document.getElementById('suggestionsBox');
+    const topicChips = document.getElementById('topicChips');
+    const resultArea = document.getElementById('resultArea');
+    const toast = document.getElementById('toast');
+    const githubModal = document.getElementById('githubModal');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function t(key) {
+      return UI_TEXT[currentLang][key];
+    }
+
+    function updateChromeText() {
+      document.getElementById('privacyBadge').textContent = t('privacyBadge');
+      document.getElementById('heroTitle').innerHTML = t('heroTitle');
+      document.getElementById('heroSub').innerHTML = t('heroSub');
+      searchInput.placeholder = t('placeholder');
+      document.getElementById('searchSubmitBtn').textContent = t('searchBtn');
+      document.getElementById('footerDisclaimer').textContent = t('footer');
+
+      const hBtn = document.getElementById('langHinglish');
+      const eBtn = document.getElementById('langEnglish');
+      if (currentLang === 'hinglish') {
+        hBtn.className = 'px-2.5 py-1.5 rounded-md transition bg-white text-teal-800 shadow-sm';
+        eBtn.className = 'px-2.5 py-1.5 rounded-md transition text-slate-600 hover:text-slate-900';
+      } else {
+        eBtn.className = 'px-2.5 py-1.5 rounded-md transition bg-white text-teal-800 shadow-sm';
+        hBtn.className = 'px-2.5 py-1.5 rounded-md transition text-slate-600 hover:text-slate-900';
+      }
+      renderChips();
+    }
+
+    function renderChips() {
+      topicChips.innerHTML = TOPICS.map(topic => {
+        const active = topic.id === currentTopicId;
+        const cls = active
+          ? 'bg-teal-700 text-white border-teal-700'
+          : 'bg-white hover:bg-teal-50 text-slate-700 border-slate-200 hover:border-teal-300';
+        return `<button type="button" data-topic-chip="${topic.id}" class="px-3.5 py-1.5 rounded-full border text-xs sm:text-sm font-semibold transition ${cls}">
+          <span class="mr-1">${topic.icon}</span>${topic.title[currentLang].split('(')[0].trim()}
+        </button>`;
+      }).join('');
+
+      topicChips.querySelectorAll('[data-topic-chip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-topic-chip');
+          const found = TOPICS.find(x => x.id === id);
+          if (found) {
+            searchInput.value = found.title[currentLang].split('(')[0].trim();
+            suggestionsBox.classList.add('hidden');
+            renderTopic(found);
+          }
+        });
+      });
+    }
+
+    function findBestLocalTopic(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return null;
+      // Direct keyword match or title inclusion
+      for (const topic of TOPICS) {
+        if (topic.keywords.some(k => q === k || q.includes(k) || k.includes(q) && q.length >= 3)) {
+          return topic;
+        }
+        if (topic.title.hinglish.toLowerCase().includes(q) || topic.title.english.toLowerCase().includes(q)) {
+          return topic;
+        }
+      }
+      // Word-by-word match
+      const words = q.split(/\s+/).filter(w => w.length >= 3);
+      for (const topic of TOPICS) {
+        if (words.some(w => topic.keywords.some(k => k.includes(w) || w.includes(k)))) {
+          return topic;
+        }
+      }
+      return null;
+    }
+
+    function renderHome() {
+      currentTopicId = null;
+      renderChips();
+      resultArea.innerHTML = `
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">${t('exploreHeading')}</h2>
+          <span class="text-xs text-teal-700 font-medium">Tap any card</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${TOPICS.map(topic => `
+            <button type="button" data-home-card="${topic.id}" class="text-left bg-white border border-slate-200 rounded-2xl p-5 card-hover focus:outline-none">
+              <div class="flex items-center gap-3 mb-2">
+                <span class="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-xl shrink-0">${topic.icon}</span>
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wide text-teal-700">${topic.category[currentLang]}</div>
+                  <h3 class="font-bold text-slate-900 text-base leading-snug">${topic.title[currentLang]}</h3>
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${topic.subtitle[currentLang]}</p>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      resultArea.querySelectorAll('[data-home-card]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = TOPICS.find(x => x.id === btn.getAttribute('data-home-card'));
+          if (found) {
+            searchInput.value = found.title[currentLang].split('(')[0].trim();
+            renderTopic(found);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+    }
+
+    function renderTopic(topic) {
+      currentTopicId = topic.id;
+      activePhaseIdx = 0;
+      renderChips();
+
+      const factsHtml = topic.quickFacts.map(f => `
+        <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-3.5">
+          <div class="text-[11px] font-semibold text-teal-800 uppercase tracking-wide">${f.label[currentLang]}</div>
+          <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">${f.value[currentLang]}</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">${f.note[currentLang]}</div>
+        </div>
+      `).join('');
+
+      const phasesHtml = topic.phases ? `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-5 soft-shadow">
+          <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-3">${t('phasesTitle')}</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4" id="phaseButtons">
+            ${topic.phases.map((p, idx) => `
+              <button type="button" data-phase="${idx}" class="p-2.5 rounded-xl border text-left transition text-xs font-semibold ${idx === 0 ? 'bg-teal-700 text-white border-teal-700' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-300'}">
+                <div>${p.name[currentLang]}</div>
+                <div class="opacity-80 font-normal mt-0.5">${p.days[currentLang]}</div>
+              </button>
+            `).join('')}
+          </div>
+          <div id="phaseDetail" class="p-4 rounded-xl bg-teal-50 border border-teal-100 text-sm text-slate-800 leading-relaxed">
+            <strong>${topic.phases[0].name[currentLang]} (${topic.phases[0].days[currentLang]}):</strong> ${topic.phases[0].desc[currentLang]}
+          </div>
+        </div>
+      ` : '';
+
+      const calcHtml = topic.hasCalculator ? `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-5 soft-shadow">
+          <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-1">📅 ${t('calcTitle')}</h3>
+          <p class="text-xs text-slate-500 mb-4">${t('calcSub')}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label for="lastPeriodDate" class="block text-xs font-semibold text-slate-700 mb-1">${t('calcDateLabel')}</label>
+              <input id="lastPeriodDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+            </div>
+            <div>
+              <label for="cycleLenInput" class="block text-xs font-semibold text-slate-700 mb-1">${t('calcLenLabel')}</label>
+              <input id="cycleLenInput" type="number" min="21" max="38" value="28" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+            </div>
+            <button id="calcCycleBtn" type="button" class="w-full px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition">
+              ${t('calcBtn')}
+            </button>
+          </div>
+          <div id="calcResult" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      ` : '';
+
+      const sectionsHtml = topic.sections.map(sec => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
+          <h3 class="font-bold text-slate-900 text-base mb-3">${sec.title[currentLang]}</h3>
+          <ul class="space-y-2 text-sm text-slate-700">
+            ${sec.items[currentLang].map(item => `
+              <li class="flex items-start gap-2">
+                <span class="text-teal-600 font-bold mt-0.5">•</span>
+                <span>${item}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      const mythsHtml = topic.myths && topic.myths.length ? `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-5 soft-shadow">
+          <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-3">💡 ${t('mythsTitle')}</h3>
+          <div class="space-y-3">
+            ${topic.myths.map(m => `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-100 text-rose-900">
+                  <div class="text-[11px] font-bold uppercase tracking-wide text-rose-700 mb-0.5">✗ Myth</div>
+                  ${m.myth[currentLang]}
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100 text-emerald-900">
+                  <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-700 mb-0.5">✓ Fact</div>
+                  ${m.fact[currentLang]}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const warningsHtml = `
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 sm:p-6 mb-5">
+          <h3 class="font-bold text-rose-900 text-base sm:text-lg mb-3">⚠️ ${t('warningTitle')}</h3>
+          <ul class="space-y-2 text-sm text-rose-900">
+            ${topic.doctorWarnings[currentLang].map(w => `
+              <li class="flex items-start gap-2">
+                <span class="font-bold mt-0.5">•</span>
+                <span>${w}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+
+      const sourcesHtml = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${t('sourcesTitle')}</div>
+          <div class="flex flex-wrap gap-2">
+            ${topic.sources.map(s => `
+              <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-slate-700 text-xs font-semibold transition border border-slate-200">
+                ${s.name} ↗
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      resultArea.innerHTML = `
+        <article class="fade-in">
+          <!-- Topic Header Card -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 mb-5 soft-shadow">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center text-2xl shrink-0">${topic.icon}</span>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-teal-700">${topic.category[currentLang]} • Verified</div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">${topic.title[currentLang]}</h2>
+              </div>
+            </div>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-5">
+              <strong class="text-slate-900">${t('overviewTitle')}:</strong> ${topic.overview[currentLang]}
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-${topic.quickFacts.length === 3 ? '3' : '4'} gap-3">
+              ${factsHtml}
+            </div>
+          </div>
+
+          ${phasesHtml}
+          ${calcHtml}
+
+          <div class="grid grid-cols-1 ${topic.sections.length >= 2 ? 'sm:grid-cols-2' : ''} gap-4 mb-5">
+            ${sectionsHtml}
+          </div>
+
+          ${mythsHtml}
+          ${warningsHtml}
+          ${sourcesHtml}
+        </article>
+      `;
+
+      // Wire interactive phase tabs
+      if (topic.phases) {
+        const phaseBtns = resultArea.querySelectorAll('[data-phase]');
+        const phaseDetail = document.getElementById('phaseDetail');
+        phaseBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-phase'));
+            activePhaseIdx = idx;
+            phaseBtns.forEach((b, i) => {
+              b.className = i === idx
+                ? 'p-2.5 rounded-xl border text-left transition text-xs font-semibold bg-teal-700 text-white border-teal-700'
+                : 'p-2.5 rounded-xl border text-left transition text-xs font-semibold bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-300';
+            });
+            const p = topic.phases[idx];
+            phaseDetail.innerHTML = `<strong>${p.name[currentLang]} (${p.days[currentLang]}):</strong> ${p.desc[currentLang]}`;
+          });
+        });
+      }
+
+      // Wire interactive period calculator
+      if (topic.hasCalculator) {
+        const dateEl = document.getElementById('lastPeriodDate');
+        const lenEl = document.getElementById('cycleLenInput');
+        const calcBtn = document.getElementById('calcCycleBtn');
+        const calcOut = document.getElementById('calcResult');
+        const today = new Date();
+        const defDate = new Date(today.getTime() - 10 * 86400000);
+        dateEl.value = defDate.toISOString().split('T')[0];
+
+        calcBtn.addEventListener('click', () => {
+          if (!dateEl.value) {
+            showToast(currentLang === 'hinglish' ? 'Pehle date choose karein.' : 'Please pick a start date.');
+            return;
+          }
+          const len = Math.min(38, Math.max(21, parseInt(lenEl.value, 10) || 28));
+          lenEl.value = String(len);
+          const start = new Date(dateEl.value + 'T00:00:00');
+          const nextPeriod = new Date(start.getTime() + len * 86400000);
+          const ovEst = new Date(nextPeriod.getTime() - 14 * 86400000);
+          const fertileStart = new Date(ovEst.getTime() - 5 * 86400000);
+
+          const fmt = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+          calcOut.classList.remove('hidden');
+          calcOut.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-100">
+              <div class="text-[11px] font-bold uppercase text-teal-800">${currentLang === 'hinglish' ? 'Agla Period (Estimate)' : 'Estimated Next Period'}</div>
+              <div class="text-base font-extrabold text-slate-900 mt-0.5">${fmt(nextPeriod)}</div>
+              <div class="text-[11px] text-slate-600">${currentLang === 'hinglish' ? `${len}-day cycle ke hisaab se` : `Based on a ${len}-day cycle`}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-100">
+              <div class="text-[11px] font-bold uppercase text-amber-800">${currentLang === 'hinglish' ? 'Rough Fertile Window' : 'Estimated Fertile Window'}</div>
+              <div class="text-base font-extrabold text-slate-900 mt-0.5">${fmt(fertileStart)} – ${fmt(ovEst)}</div>
+              <div class="text-[11px] text-slate-600">${currentLang === 'hinglish' ? 'Est. ovulation: ' : 'Est. ovulation: '}${fmt(ovEst)}</div>
+            </div>
+          `;
+        });
+      }
+    }
+
+    async function searchWikipediaFallback(query) {
+      currentTopicId = null;
+      renderChips();
+      resultArea.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center soft-shadow">
+          <div class="text-sm font-semibold text-teal-700 animate-pulse">${t('noLocalMsg')}</div>
+        </div>
+      `;
+
+      try {
+        const cleanQuery = encodeURIComponent(query.trim());
+        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${cleanQuery}`);
+        if (!res.ok) throw new Error('Not found');
+        const data = await res.json();
+        if (!data || !data.extract) throw new Error('Empty summary');
+
+        resultArea.innerHTML = `
+          <article class="bg-white border border-slate-200 rounded-2xl p-6 soft-shadow fade-in">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold mb-3">
+              <span>🌐</span> ${t('wikiBadge')}
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">${data.title}</h2>
+            ${data.description ? `<p class="text-xs font-semibold uppercase tracking-wide text-teal-700 mb-3">${data.description}</p>` : ''}
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-5">${data.extract}</p>
+            ${data.content_urls && data.content_urls.desktop ? `
+              <a href="${data.content_urls.desktop.page}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold transition">
+                Full Wikipedia Article ↗
+              </a>
+            ` : ''}
+          </article>
+        `;
+      } catch (err) {
+        resultArea.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center soft-shadow fade-in">
+            <div class="text-3xl mb-2">🔎</div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">${t('notFoundTitle')}</h3>
+            <p class="text-sm text-slate-600 mb-4">${t('notFoundSub')}</p>
+            <button id="backHomeBtn" type="button" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition">
+              Show All Verified Topics
+            </button>
+          </div>
+        `;
+        const backBtn = document.getElementById('backHomeBtn');
+        if (backBtn) backBtn.addEventListener('click', renderHome);
+      }
+    }
+
+    function runSearch(rawQuery) {
+      const q = (rawQuery || '').trim();
+      suggestionsBox.classList.add('hidden');
+      if (!q) {
+        renderHome();
+        return;
+      }
+      const local = findBestLocalTopic(q);
+      if (local) {
+        renderTopic(local);
+      } else {
+        searchWikipediaFallback(q);
+      }
+    }
+
+    // Download self-contained index.html directly for GitHub Pages upload
+    function downloadSelfHtml() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(currentLang === 'hinglish' ? 'index.html download ho rahi hai — ise GitHub par upload karein!' : 'Downloading index.html — upload it directly to GitHub!');
+    }
+
+    // Event Listeners
+    searchForm.addEventListener('submit', e => {
+      e.preventDefault();
+      runSearch(searchInput.value);
+    });
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        suggestionsBox.classList.add('hidden');
+        return;
+      }
+      const matches = TOPICS.filter(topic =>
+        topic.keywords.some(k => k.includes(q)) ||
+        topic.title.hinglish.toLowerCase().includes(q) ||
+        topic.title.english.toLowerCase().includes(q)
+      );
+      if (!matches.length) {
+        suggestionsBox.classList.add('hidden');
+        return;
+      }
+      suggestionsBox.innerHTML = matches.map(m => `
+        <button type="button" data-suggest="${m.id}" class="w-full px-4 py-3 text-left hover:bg-teal-50 flex items-center gap-3 border-b border-slate-100 last:border-b-0 transition">
+          <span class="text-lg">${m.icon}</span>
+          <div>
+            <div class="text-sm font-semibold text-slate-900">${m.title[currentLang]}</div>
+            <div class="text-xs text-slate-500">${m.category[currentLang]}</div>
+          </div>
+        </button>
+      `).join('');
+      suggestionsBox.classList.remove('hidden');
+
+      suggestionsBox.querySelectorAll('[data-suggest]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = TOPICS.find(x => x.id === btn.getAttribute('data-suggest'));
+          if (found) {
+            searchInput.value = found.title[currentLang].split('(')[0].trim();
+            suggestionsBox.classList.add('hidden');
+            renderTopic(found);
+          }
+        });
+      });
+    });
+
+    document.addEventListener('click', e => {
+      if (!searchForm.contains(e.target)) {
+        suggestionsBox.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('langHinglish').addEventListener('click', () => {
+      currentLang = 'hinglish';
+      updateChromeText();
+      if (currentTopicId) {
+        const found = TOPICS.find(x => x.id === currentTopicId);
+        if (found) renderTopic(found);
+      } else {
+        renderHome();
+      }
+    });
+
+    document.getElementById('langEnglish').addEventListener('click', () => {
+      currentLang = 'english';
+      updateChromeText();
+      if (currentTopicId) {
+        const found = TOPICS.find(x => x.id === currentTopicId);
+        if (found) renderTopic(found);
+      } else {
+        renderHome();
+      }
+    });
+
+    document.getElementById('brandBtn').addEventListener('click', () => {
+      searchInput.value = '';
+      renderHome();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      searchInput.value = '';
+      suggestionsBox.classList.add('hidden');
+      renderHome();
+      showToast(currentLang === 'hinglish' ? 'Screen clear ho gayi.' : 'Screen cleared.');
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (!githubModal.classList.contains('hidden')) {
+          githubModal.classList.add('hidden');
+        } else {
+          searchInput.value = '';
+          suggestionsBox.classList.add('hidden');
+          renderHome();
+        }
+      }
+    });
+
+    // GitHub modal handlers
+    document.getElementById('githubGuideBtn').addEventListener('click', () => githubModal.classList.remove('hidden'));
+    document.getElementById('closeGithubModal').addEventListener('click', () => githubModal.classList.add('hidden'));
+    document.getElementById('modalDoneBtn').addEventListener('click', () => githubModal.classList.add('hidden'));
+    githubModal.addEventListener('click', e => {
+      if (e.target === githubModal) githubModal.classList.add('hidden');
+    });
+
+    document.getElementById('downloadHtmlBtn').addEventListener('click', downloadSelfHtml);
+    document.getElementById('modalDownloadBtn').addEventListener('click', downloadSelfHtml);
+
+    // Initialize
+    updateChromeText();
+    renderHome();
+  </script>
+</body>
+</html>
